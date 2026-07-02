@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "Tag": {
+      "title": "Tag/Category",
+      "description": "Represents a classification tag for time profiling.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "color": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "name", "color"]
+    },
+    "Subtask": {
+      "title": "Subtask",
+      "description": "A list-item checkpoint under a parent Task.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "instructions": { "type": "string" },
+        "completed": { "type": "boolean" }
+      },
+      "required": ["id", "title", "completed"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Represents a physical work unit that can be tracked.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "tagId": { "type": "string" },
+        "priority": { "type": "string", "enum": ["High", "Med", "Low"] },
+        "instructions": { "type": "string" },
+        "subtasks": { "type": "array" },
+        "completed": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "active", "completed"] },
+        "totalSeconds": { "type": "integer" },
+        "prePsychState": { "type": "string" },
+        "postPsychState": { "type": "string" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "tagId", "priority", "completed", "status", "totalSeconds"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "A recurring behavior to monitor consistency.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "tagId": { "type": "string" },
+        "streak": { "type": "integer" },
+        "lastCheckedDate": { "type": "string" },
+        "completedToday": { "type": "boolean" }
+      },
+      "required": ["id", "title", "tagId", "streak", "completedToday"]
+    },
+    "Idea": {
+      "title": "Idea",
+      "description": "A random concept or inspiration collected in the inbox.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "tagId": { "type": "string" },
+        "taskId": { "type": "string" },
+        "status": { "type": "string", "enum": ["inbox", "assigned", "converted"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "status", "createdAt"]
+    },
+    "TimelineBlock": {
+      "title": "TimelineBlock",
+      "description": "An allocation block overlaying the 24-hour day.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["task", "habit", "manual"] },
+        "referenceId": { "type": "string" },
+        "tagId": { "type": "string" },
+        "startTime": { "type": "integer" },
+        "endTime": { "type": "integer" },
+        "date": { "type": "string" },
+        "prePsychState": { "type": "string" },
+        "postPsychState": { "type": "string" }
+      },
+      "required": ["id", "title", "type", "tagId", "startTime", "endTime", "date"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/tags/{tagId}": {
+      "schema": "Tag",
+      "description": "User custom tags."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "User actionable tasks."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": "Habit",
+      "description": "User tracking habits."
+    },
+    "/users/{userId}/ideas/{ideaId}": {
+      "schema": "Idea",
+      "description": "User inbox ideas and inspirations."
+    },
+    "/users/{userId}/timelineBlocks/{blockId}": {
+      "schema": "TimelineBlock",
+      "description": "User scheduled/completed blocks on the 24-hour axis."
+    }
+  }
+}

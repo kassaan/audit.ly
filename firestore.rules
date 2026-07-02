@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity Valdiations
+    function isValidTag(tag) {
+      return tag.keys().hasAll(['id', 'name', 'color']) &&
+             tag.id is string && tag.id.size() <= 128 &&
+             tag.name is string && tag.name.size() <= 100 &&
+             tag.color is string && tag.color.size() <= 20 &&
+             (tag.get('description', null) == null || (tag.get('description', null) is string && tag.get('description', null).size() <= 500));
+    }
+
+    function isValidTask(task) {
+      return task.keys().hasAll(['id', 'title', 'tagId', 'priority', 'completed', 'status', 'totalSeconds']) &&
+             task.id is string && task.id.size() <= 128 &&
+             task.title is string && task.title.size() <= 300 &&
+             task.tagId is string && task.tagId.size() <= 128 &&
+             task.priority is string && (task.priority == 'High' || task.priority == 'Med' || task.priority == 'Low') &&
+             task.completed is bool &&
+             task.status is string && (task.status == 'pending' || task.status == 'active' || task.status == 'completed') &&
+             task.totalSeconds is int && task.totalSeconds >= 0 &&
+             (task.get('instructions', null) == null || (task.get('instructions', null) is string && task.get('instructions', null).size() <= 1000)) &&
+             (task.get('prePsychState', null) == null || (task.get('prePsychState', null) is string && task.get('prePsychState', null).size() <= 1000)) &&
+             (task.get('postPsychState', null) == null || (task.get('postPsychState', null) is string && task.get('postPsychState', null).size() <= 1000)) &&
+             (task.get('startTime', null) == null || (task.get('startTime', null) is string && task.get('startTime', null).size() <= 100)) &&
+             (task.get('endTime', null) == null || (task.get('endTime', null) is string && task.get('endTime', null).size() <= 100)) &&
+             task.get('subtasks', []) is list;
+    }
+
+    function isValidHabit(habit) {
+      return habit.keys().hasAll(['id', 'title', 'tagId', 'streak', 'completedToday']) &&
+             habit.id is string && habit.id.size() <= 128 &&
+             habit.title is string && habit.title.size() <= 200 &&
+             habit.tagId is string && habit.tagId.size() <= 128 &&
+             habit.streak is int && habit.streak >= 0 &&
+             habit.completedToday is bool &&
+             (habit.get('lastCheckedDate', null) == null || (habit.get('lastCheckedDate', null) is string && habit.get('lastCheckedDate', null).size() <= 30));
+    }
+
+    function isValidIdea(idea) {
+      return idea.keys().hasAll(['id', 'title', 'status', 'createdAt']) &&
+             idea.id is string && idea.id.size() <= 128 &&
+             idea.title is string && idea.title.size() <= 300 &&
+             idea.status is string && (idea.status == 'inbox' || idea.status == 'assigned' || idea.status == 'converted') &&
+             idea.createdAt is string && idea.createdAt.size() <= 100 &&
+             (idea.get('content', null) == null || (idea.get('content', null) is string && idea.get('content', null).size() <= 3000)) &&
+             (idea.get('tagId', null) == null || (idea.get('tagId', null) is string && idea.get('tagId', null).size() <= 128)) &&
+             (idea.get('taskId', null) == null || (idea.get('taskId', null) is string && idea.get('taskId', null).size() <= 128));
+    }
+
+    function isValidTimelineBlock(block) {
+      return block.keys().hasAll(['id', 'title', 'type', 'tagId', 'startTime', 'endTime', 'date']) &&
+             block.id is string && block.id.size() <= 128 &&
+             block.title is string && block.title.size() <= 300 &&
+             block.type is string && (block.type == 'task' || block.type == 'habit' || block.type == 'manual') &&
+             block.tagId is string && block.tagId.size() <= 128 &&
+             block.startTime is int && block.startTime >= 0 && block.startTime <= 1440 &&
+             block.endTime is int && block.endTime >= 0 && block.endTime <= 1440 && block.endTime >= block.startTime &&
+             block.date is string && block.date.size() <= 35 && block.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             (block.get('referenceId', null) == null || (block.get('referenceId', null) is string && block.get('referenceId', null).size() <= 128)) &&
+             (block.get('prePsychState', null) == null || (block.get('prePsychState', null) is string && block.get('prePsychState', null).size() <= 1000)) &&
+             (block.get('postPsychState', null) == null || (block.get('postPsychState', null) is string && block.get('postPsychState', null).size() <= 1000));
+    }
+
+    // Rules for matching sub-entities under users
+    match /users/{userId} {
+      allow read, write: if isOwner(userId) && isValidId(userId);
+
+      match /tags/{tagId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(tagId) && isValidTag(incoming());
+        allow update: if isOwner(userId) && isValidId(tagId) && isValidTag(incoming());
+        allow delete: if isOwner(userId) && isValidId(tagId);
+      }
+
+      match /tasks/{taskId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming());
+        allow update: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming());
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /habits/{habitId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(habitId) && isValidHabit(incoming());
+        allow update: if isOwner(userId) && isValidId(habitId) && isValidHabit(incoming());
+        allow delete: if isOwner(userId) && isValidId(habitId);
+      }
+
+      match /ideas/{ideaId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(ideaId) && isValidIdea(incoming());
+        allow update: if isOwner(userId) && isValidId(ideaId) && isValidIdea(incoming());
+        allow delete: if isOwner(userId) && isValidId(ideaId);
+      }
+
+      match /timelineBlocks/{blockId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(blockId) && isValidTimelineBlock(incoming());
+        allow update: if isOwner(userId) && isValidId(blockId) && isValidTimelineBlock(incoming());
+        allow delete: if isOwner(userId) && isValidId(blockId);
+      }
+    }
+  }
+}

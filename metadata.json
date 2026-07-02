@@ -1,0 +1,6 @@
+{
+  "name": "Personal Time Audit and Self-Reflection",
+  "description": "Time logging, retroactive auditing, habit tracking, and focus timing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
