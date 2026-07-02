@@ -17,12 +17,12 @@ By combining traditional habit-tracking mechanics with advanced AI insights, Aud
 
 ### ✨ Key Features
 
-* 📊 **Interactive Dashboard** - Get a bird's-eye view of your day, your tasks, and your productivity metrics in real-time.
-* 🤖 **AI Analyst** - Powered by advanced AI (Google Gemini), your personal analyst reviews your routines and provides actionable feedback.
-* 📈 **Timeline & Charts View** - Visualize your day with comprehensive timelines and beautifully rendered charts.
-* 📝 **Smart Notebook** - A built-in, highly organized markdown notebook with categorizations and a fluid editor.
-* 💡 **Ideas Board** - Never lose a spark of inspiration. Use the Quick Idea Button to capture and organize your thoughts instantly.
-* 🔄 **Habit Tracker** - Build streaks, monitor your daily goals, and stay accountable.
+* 📊 **Interactive Dashboard**: Your command center for daily productivity. The dashboard aggregates data across your tasks and habits, offering a real-time, bird's-eye view of your day. It instantly highlights what requires your immediate attention, what tasks are pending, and displays productivity metrics that keep you focused on your core goals without feeling overwhelmed.
+* 🤖 **AI Analyst**: Go beyond simple tracking. Audit.ly includes a built-in AI analyst that actively reviews your logged tasks, habits, and time allocations. It provides personalized, actionable feedback—identifying inefficiencies in your routine, suggesting optimal times for deep work, and helping you recalibrate your schedule based on your historical performance.
+* 📈 **Timeline & Charts View**: Visualizing your time is the first step to mastering it. This feature provides comprehensive timelines and beautifully rendered charts to map out exactly where your hours go. Easily spot trends over days, weeks, or months, identify time sinks, and understand your peak productivity windows at a glance.
+* 📝 **Smart Notebook**: A robust, built-in markdown editor tailored for developers and knowledge workers. The Smart Notebook allows you to seamlessly jot down meeting notes, draft specifications, or log daily reflections. It features dynamic categorization, tagging, and a fluid interface so your notes stay highly organized and instantly accessible without leaving the app.
+* 💡 **Ideas Board**: Never lose a spark of inspiration. The Ideas Board serves as a central repository for all your fleeting thoughts and brainstorming sessions. With the global Quick Idea Button, you can capture and organize ideas instantly from anywhere within the application, ensuring that your creative momentum is never interrupted.
+* 🔄 **Habit Tracker**: Consistency is key to personal growth. The Habit Tracker is designed to help you build and maintain powerful daily routines. Monitor your daily goals, visually track your streaks, and stay accountable with intuitive progress bars that motivate you to maintain positive habits over the long term.
 
 ## 🛠 Built With
 
@@ -52,9 +52,9 @@ To get a local copy up and running, follow these simple steps.
    npm install
    ```
 3. **Set up Environment Variables**
-   Rename `.env.example` to `.env.local` and enter your Gemini API key:
+   Rename `.env.example` to `.env` and enter your Gemini API key:
    ```env
-   VITE_GEMINI_API_KEY=your_api_key_here
+   GEMINI_API_KEY=your_api_key_here
    ```
    *(Note: Ensure your Firebase configuration is properly set in `src/utils/firebase.ts`)*
 
